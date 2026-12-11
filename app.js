@@ -4,6 +4,7 @@
 
 let tasks = [];
 let nextId = 1;
+let currentFilter = 'all';
 
 // 検索キーワード（空のときはすべて表示）
 let keyword = '';
@@ -19,6 +20,7 @@ const dueDateInput = document.getElementById('task-due-date');
 const searchInput = document.getElementById('search-input');
 const list = document.getElementById('task-list');
 const count = document.getElementById('count');
+const filterButtons = document.querySelectorAll('.filter-btn');
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -37,49 +39,16 @@ form.addEventListener('submit', (event) => {
   render();
 });
 
-searchInput.addEventListener('input', () => {
-  keyword = searchInput.value.trim();
-  render();
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    currentFilter = button.dataset.filter;
+
+    filterButtons.forEach((btn) => btn.classList.remove('active'));
+    button.classList.add('active');
+
+    render();
+  });
 });
-
-// 今日の日付を YYYY-MM-DD の文字列で返す（時刻の影響を受けないように）
-function getToday() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-// 期限切れ = 未完了で、期限日が今日より前
-function isOverdue(task, today) {
-  return !task.done && Boolean(task.dueDate) && task.dueDate < today;
-}
-
-// タイトルに検索キーワードを含むか（英字の大文字・小文字は区別しない）
-function matchesKeyword(task) {
-  if (!keyword) return true;
-  return task.title.toLowerCase().includes(keyword.toLowerCase());
-}
-
-function startEdit(task) {
-  editingId = task.id;
-  editingDraft = task.title;
-  render();
-}
-
-function saveEdit(task) {
-  const title = editingDraft.trim();
-  // 空文字なら保存せず、元のタイトルのまま編集を終える
-  if (title) task.title = title;
-  cancelEdit();
-}
-
-function cancelEdit() {
-  editingId = null;
-  editingDraft = '';
-  render();
-}
 
 function render() {
   list.innerHTML = '';
@@ -94,7 +63,13 @@ function render() {
 
   let editInput = null;
 
-  sortedTasks.forEach((task) => {
+  const filteredTasks = tasks.filter((task) => {
+    if (currentFilter === 'active') return !task.done;
+    if (currentFilter === 'completed') return task.done;
+    return true;
+  });
+
+  filteredTasks.forEach((task) => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
     if (isOverdue(task, today)) li.classList.add('overdue');
