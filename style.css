@@ -87,12 +87,26 @@ h1 {
   white-space: nowrap;
 }
 
+.task-edit-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  font-size: 16px;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+}
+
+.edit-button,
 .delete-button {
   border: 1px solid #ddd;
   border-radius: 6px;
   background: #fff;
   padding: 4px 10px;
   cursor: pointer;
+}
+
+.edit-button:hover {
+  background: #eef4ff;
 }
 
 .delete-button:hover {
