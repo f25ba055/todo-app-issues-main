@@ -53,6 +53,15 @@ h1 {
   background: #1d4ed8;
 }
 
+.search-input {
+  width: 100%;
+  margin-top: 16px;
+  padding: 8px 12px;
+  font-size: 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
 .count {
   margin: 16px 0 8px;
   color: #555;
@@ -85,6 +94,19 @@ h1 {
   color: #666;
   font-size: 13px;
   white-space: nowrap;
+}
+
+/* 期限切れの未完了タスク */
+.task-list li.overdue {
+  background: #fef2f2;
+  border-left: 4px solid #dc2626;
+  padding-left: 8px;
+}
+
+.task-list li.overdue .task-text,
+.task-list li.overdue .task-due-date {
+  color: #b91c1c;
+  font-weight: bold;
 }
 
 .task-edit-input {
