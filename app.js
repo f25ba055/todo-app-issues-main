@@ -2,25 +2,11 @@
 // 授業用の出発点です。わざとシンプルに作ってあります。
 // 改善は GitHub の Issue を1つずつ担当して進めてください。
 
-const STORAGE_KEY = 'tasks';
+let tasks = [];
+let nextId = 1;
 
-// localStorage からタスクを読み込む（初回や壊れたデータのときは空の配列）
-function loadTasks() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(saved) ? saved : [];
-  } catch (error) {
-    return [];
-  }
-}
-
-function saveTasks() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-}
-
-let tasks = loadTasks();
-// 読み込んだタスクの最大ID + 1 から振るので、IDが重ならない
-let nextId = tasks.reduce((max, t) => Math.max(max, t.id), 0) + 1;
+// 検索キーワード（空のときはすべて表示）
+let keyword = '';
 
 // 編集中のタスクのID（編集していないときは null）
 let editingId = null;
@@ -30,6 +16,7 @@ let editingDraft = '';
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
 const dueDateInput = document.getElementById('task-due-date');
+const searchInput = document.getElementById('search-input');
 const list = document.getElementById('task-list');
 const count = document.getElementById('count');
 
@@ -49,6 +36,31 @@ form.addEventListener('submit', (event) => {
   dueDateInput.value = '';
   render();
 });
+
+searchInput.addEventListener('input', () => {
+  keyword = searchInput.value.trim();
+  render();
+});
+
+// 今日の日付を YYYY-MM-DD の文字列で返す（時刻の影響を受けないように）
+function getToday() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+// 期限切れ = 未完了で、期限日が今日より前
+function isOverdue(task, today) {
+  return !task.done && Boolean(task.dueDate) && task.dueDate < today;
+}
+
+// タイトルに検索キーワードを含むか（英字の大文字・小文字は区別しない）
+function matchesKeyword(task) {
+  if (!keyword) return true;
+  return task.title.toLowerCase().includes(keyword.toLowerCase());
+}
 
 function startEdit(task) {
   editingId = task.id;
@@ -70,10 +82,10 @@ function cancelEdit() {
 }
 
 function render() {
-  saveTasks();
   list.innerHTML = '';
+  const today = getToday();
 
-  const sortedTasks = [...tasks].sort((a, b) => {
+  const sortedTasks = tasks.filter(matchesKeyword).sort((a, b) => {
     if (!a.dueDate && !b.dueDate) return 0;
     if (!a.dueDate) return 1;
     if (!b.dueDate) return -1;
@@ -85,6 +97,7 @@ function render() {
   sortedTasks.forEach((task) => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
+    if (isOverdue(task, today)) li.classList.add('overdue');
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
@@ -150,7 +163,8 @@ function render() {
   });
 
   // 「編集」を押した直後は、すぐ入力できるように入力欄にフォーカスする
-  if (editInput && document.activeElement !== input) {
+  // （追加欄や検索欄に入力中のときはフォーカスを奪わない）
+  if (editInput && document.activeElement !== input && document.activeElement !== searchInput) {
     editInput.focus();
   }
 
