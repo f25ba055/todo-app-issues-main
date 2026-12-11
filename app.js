@@ -4,11 +4,13 @@
 
 let tasks = [];
 let nextId = 1;
+let currentFilter = 'all';
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
 const list = document.getElementById('task-list');
 const count = document.getElementById('count');
+const filterButtons = document.querySelectorAll('.filter-btn');
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -21,10 +23,27 @@ form.addEventListener('submit', (event) => {
   render();
 });
 
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    currentFilter = button.dataset.filter;
+
+    filterButtons.forEach((btn) => btn.classList.remove('active'));
+    button.classList.add('active');
+
+    render();
+  });
+});
+
 function render() {
   list.innerHTML = '';
 
-  tasks.forEach((task) => {
+  const filteredTasks = tasks.filter((task) => {
+    if (currentFilter === 'active') return !task.done;
+    if (currentFilter === 'completed') return task.done;
+    return true;
+  });
+
+  filteredTasks.forEach((task) => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
 
