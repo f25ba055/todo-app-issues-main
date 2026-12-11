@@ -2,30 +2,8 @@
 // 授業用の出発点です。わざとシンプルに作ってあります。
 // 改善は GitHub の Issue を1つずつ担当して進めてください。
 
-const STORAGE_KEY = 'tasks';
-
-// localStorage からタスクを読み込む（初回や壊れたデータのときは空の配列）
-function loadTasks() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(saved) ? saved : [];
-  } catch (error) {
-    return [];
-  }
-}
-
-function saveTasks() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-}
-
-let tasks = loadTasks();
-// 読み込んだタスクの最大ID + 1 から振るので、IDが重ならない
-let nextId = tasks.reduce((max, t) => Math.max(max, t.id), 0) + 1;
-
-// 編集中のタスクのID（編集していないときは null）
-let editingId = null;
-// 編集中の入力内容（他のタスクを操作して再描画しても消えないように保持）
-let editingDraft = '';
+let tasks = [];
+let nextId = 1;
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
@@ -50,27 +28,7 @@ form.addEventListener('submit', (event) => {
   render();
 });
 
-function startEdit(task) {
-  editingId = task.id;
-  editingDraft = task.title;
-  render();
-}
-
-function saveEdit(task) {
-  const title = editingDraft.trim();
-  // 空文字なら保存せず、元のタイトルのまま編集を終える
-  if (title) task.title = title;
-  cancelEdit();
-}
-
-function cancelEdit() {
-  editingId = null;
-  editingDraft = '';
-  render();
-}
-
 function render() {
-  saveTasks();
   list.innerHTML = '';
 
   const sortedTasks = [...tasks].sort((a, b) => {
@@ -79,8 +37,6 @@ function render() {
     if (!b.dueDate) return -1;
     return a.dueDate.localeCompare(b.dueDate);
   });
-
-  let editInput = null;
 
   sortedTasks.forEach((task) => {
     const li = document.createElement('li');
@@ -94,40 +50,9 @@ function render() {
       render();
     });
 
-    const isEditing = task.id === editingId;
-    let titleElement;
-    let editButton;
-
-    if (isEditing) {
-      editInput = document.createElement('input');
-      editInput.type = 'text';
-      editInput.className = 'task-edit-input';
-      editInput.value = editingDraft;
-      editInput.setAttribute('aria-label', 'タスクのタイトルを編集');
-      editInput.addEventListener('input', () => {
-        editingDraft = editInput.value;
-      });
-      editInput.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') saveEdit(task);
-        if (event.key === 'Escape') cancelEdit();
-      });
-      titleElement = editInput;
-
-      editButton = document.createElement('button');
-      editButton.className = 'edit-button';
-      editButton.textContent = '保存';
-      editButton.addEventListener('click', () => saveEdit(task));
-    } else {
-      const span = document.createElement('span');
-      span.className = 'task-text';
-      span.textContent = task.title;
-      titleElement = span;
-
-      editButton = document.createElement('button');
-      editButton.className = 'edit-button';
-      editButton.textContent = '編集';
-      editButton.addEventListener('click', () => startEdit(task));
-    }
+    const span = document.createElement('span');
+    span.className = 'task-text';
+    span.textContent = task.title;
 
     const dueDate = document.createElement('span');
     dueDate.className = 'task-due-date';
@@ -138,21 +63,12 @@ function render() {
     deleteButton.textContent = '削除';
     deleteButton.addEventListener('click', () => {
       tasks = tasks.filter((t) => t.id !== task.id);
-      if (task.id === editingId) {
-        editingId = null;
-        editingDraft = '';
-      }
       render();
     });
 
-    li.append(checkbox, titleElement, dueDate, editButton, deleteButton);
+    li.append(checkbox, span, dueDate, deleteButton);
     list.appendChild(li);
   });
-
-  // 「編集」を押した直後は、すぐ入力できるように入力欄にフォーカスする
-  if (editInput && document.activeElement !== input) {
-    editInput.focus();
-  }
 
   const doneCount = tasks.filter((t) => t.done).length;
   count.textContent = `タスク：${tasks.length}件 ／ 完了：${doneCount}件`;
