@@ -38,8 +38,11 @@
 
     <form id="add-form" class="add-form">
       <input id="task-input" type="text" placeholder="やることを入力してください" required>
+      <input id="task-due-date" type="date" aria-label="期限日（任意）">
       <button type="submit">追加</button>
     </form>
+
+    <input id="search-input" class="search-input" type="search" placeholder="タスクを検索" aria-label="タスクを検索">
 
     <p id="count" class="count">タスク：0件 ／ 完了：0件</p>
 
