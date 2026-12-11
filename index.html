@@ -5,6 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>かんたんTODOアプリ</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .filter-buttons {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .filter-btn {
+      padding: 6px 14px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #333;
+      cursor: pointer;
+    }
+    .filter-btn:hover {
+      background: #e2e8f0;
+    }
+    .filter-btn.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+      font-weight: bold;
+    }
+  </style>
 </head>
 <body>
   <main class="app">
@@ -17,7 +42,15 @@
       <button type="submit">追加</button>
     </form>
 
+    <input id="search-input" class="search-input" type="search" placeholder="タスクを検索" aria-label="タスクを検索">
+
     <p id="count" class="count">タスク：0件 ／ 完了：0件</p>
+
+    <div class="filter-buttons">
+      <button type="button" class="filter-btn active" data-filter="all">すべて</button>
+      <button type="button" class="filter-btn" data-filter="active">未完了</button>
+      <button type="button" class="filter-btn" data-filter="completed">完了済み</button>
+    </div>
 
     <ul id="task-list" class="task-list"></ul>
 
